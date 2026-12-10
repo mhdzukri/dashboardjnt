@@ -1,0 +1,1800 @@
+<!doctype html>
+<html lang="id">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Dashboard Kurir J&amp;T</title>
+		<script src="https://cdn.tailwindcss.com"></script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<script>
+			tailwind.config = {
+				theme: {
+					extend: {
+						fontFamily: {
+							sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+						},
+						colors: {
+							jnt: { DEFAULT: "#D7000F", dark: "#A30010", tint: "#FDE7E9" },
+							ink: "#1B1D22",
+							muted: "#5B6270",
+							line: "#E8EAEE",
+							track: "#ECEEF1",
+							amber: { jnt: "#F5A300" },
+						},
+					},
+				},
+			};
+		</script>
+		<style type="text/tailwindcss">
+			@layer components {
+				.card {
+					@apply bg-white rounded-[20px] p-6 border border-line shadow-[0_1px_2px_rgba(20,22,30,.05),0_10px_28px_rgba(20,22,30,.06)] min-w-0;
+				}
+				.kpi {
+					@apply card shadow-[0_1px_2px_rgba(20,22,30,.05),0_10px_28px_rgba(20,22,30,.08)] flex-1 basis-[340px] border-t-[5px];
+				}
+				.kpi-icon {
+					@apply w-11 h-11 rounded-[14px] flex items-center justify-center;
+				}
+				.kpi-label {
+					@apply text-[15px] font-bold text-muted;
+				}
+				.kpi-num {
+					@apply text-[56px] leading-none font-extrabold tracking-tight;
+				}
+				.kpi-unit {
+					@apply text-lg font-semibold text-muted;
+				}
+				.chip {
+					@apply rounded-full px-3 py-1.5 text-[13px] font-bold;
+				}
+				.h2 {
+					@apply text-lg font-extrabold m-0;
+				}
+				.sub {
+					@apply text-[13px] text-muted mt-1;
+				}
+				.bar-row {
+					@apply flex items-center gap-2.5 text-[13px] font-bold;
+				}
+				.bar-track {
+					@apply flex-1 h-3 rounded-full bg-track overflow-hidden;
+				}
+				.hour-cell {
+					@apply h-[110px] rounded-[14px] flex items-center justify-center text-[22px] font-extrabold;
+				}
+				.hour-label {
+					@apply text-center text-xs font-semibold text-muted;
+				}
+			}
+		</style>
+	</head>
+	<body class="bg-[#F3F4F6] font-sans text-ink pb-10">
+		<!-- HEADER -->
+		<header class="relative overflow-hidden bg-jnt text-white pt-9 pb-24">
+			<svg
+				aria-hidden="true"
+				viewBox="0 0 24 24"
+				class="absolute -right-8 -top-10 w-[340px] h-[340px] opacity-[.12]"
+				fill="none"
+				stroke="#fff"
+				stroke-width="0.8"
+				stroke-linejoin="round"
+				stroke-linecap="round"
+			>
+				<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z" />
+				<path d="M3 8l9 5 9-5" />
+				<path d="M12 13v8" />
+				<path d="M7.5 5.5l9 5" />
+			</svg>
+			<div
+				class="relative max-w-[1536px] mx-auto px-6 flex flex-wrap items-center justify-between gap-5"
+			>
+				<div class="flex items-center gap-[18px]">
+					<div
+						class="w-[60px] h-[60px] rounded-[18px] bg-white flex items-center justify-center shrink-0"
+					>
+						<svg
+							aria-hidden="true"
+							viewBox="0 0 24 24"
+							width="32"
+							height="32"
+							fill="none"
+							stroke="#D7000F"
+							stroke-width="2"
+							stroke-linejoin="round"
+							stroke-linecap="round"
+						>
+							<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z" />
+							<path d="M3 8l9 5 9-5" />
+							<path d="M12 13v8" />
+						</svg>
+					</div>
+					<div>
+						<div
+							class="text-[13px] font-bold tracking-[.12em] uppercase opacity-90"
+						>
+							J&amp;T Express · Dashboard Kurir
+						</div>
+						<h1 class="mt-1 text-[34px] leading-[1.15] font-extrabold">
+							Halo, <span id="nama">…</span>
+						</h1>
+						<div class="mt-1.5 text-[15px] font-medium opacity-95">
+							<span id="tglPanjang">Memuat data…</span> ·
+							<span id="cabang">…</span>
+						</div>
+					</div>
+				</div>
+				<div class="flex flex-wrap items-center gap-2.5 justify-between w-full">
+					<label
+						class="flex items-center gap-2 border-[1.5px] border-white/70 rounded-full pl-4 pr-1.5 py-1 text-[13px] font-bold"
+					>
+						<span>Periode</span>
+						<select
+							id="filterBulan"
+							aria-label="Pilih periode data"
+							class="bg-white text-jnt rounded-full px-3 py-1.5 text-[13px] font-extrabold outline-none cursor-pointer max-w-[260px]"
+						>
+							<option value="7hari">7 Hari Terakhir</option>
+						</select>
+					</label>
+					<div class="flex items-center gap-2.5">
+						<span
+							id="chipSumber"
+							class="border-[1.5px] border-white/70 rounded-full px-4 py-2 text-[13px] font-bold"
+							>Memuat…</span
+						>
+						<span
+							id="chipUpdate"
+							class="bg-white text-jnt rounded-full px-4 py-2 text-[13px] font-extrabold"
+							>…</span
+						>
+					</div>
+				</div>
+			</div>
+		</header>
+
+		<main
+			class="relative max-w-[1536px] mx-auto px-6 -mt-16 flex flex-col gap-5"
+		>
+			<!-- BANNER -->
+			<div
+				id="banner"
+				role="status"
+				aria-live="polite"
+				class="hidden rounded-2xl border border-[#F5A300] bg-[#FFF8E6] text-[#5C3B00] px-5 py-4 text-sm font-semibold flex flex-wrap items-center justify-between gap-3"
+			>
+				<span id="bannerTeks"></span>
+				<button
+					id="btnUlang"
+					type="button"
+					class="rounded-full bg-ink text-white px-4 py-2 text-[13px] font-bold hover:bg-black"
+				>
+					Coba lagi
+				</button>
+			</div>
+
+			<!-- KPI ROW -->
+			<section class="flex flex-wrap gap-5">
+				<div class="kpi border-t-jnt">
+					<div class="flex items-center gap-3">
+						<div class="kpi-icon bg-jnt-tint">
+							<svg
+								aria-hidden="true"
+								viewBox="0 0 24 24"
+								width="24"
+								height="24"
+								fill="none"
+								stroke="#D7000F"
+								stroke-width="2"
+								stroke-linejoin="round"
+								stroke-linecap="round"
+							>
+								<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z" />
+								<path d="M3 8l9 5 9-5" />
+								<path d="M12 13v8" />
+							</svg>
+						</div>
+						<div class="kpi-label" id="lblPaket">Paket Diantar</div>
+					</div>
+					<div class="flex items-baseline gap-2.5 mt-[18px]">
+						<div class="kpi-num text-5xl" id="kpiPaket">–</div>
+						<div class="kpi-unit">dari <span id="kpiDibawa">–</span> paket</div>
+					</div>
+					<div class="mt-[18px] h-3 rounded-full bg-track overflow-hidden">
+						<div
+							id="kpiBar"
+							class="h-full w-0 rounded-full bg-jnt transition-[width] duration-700"
+						></div>
+					</div>
+					<div
+						class="mt-3 flex flex-wrap justify-between gap-1.5 text-[13px] font-semibold text-muted"
+					>
+						<span><span id="kpiSelesai">–</span>% selesai</span
+						><span><span id="kpiJalan">–</span> dalam perjalanan</span
+						><span><span id="kpiGagal">–</span> gagal</span>
+					</div>
+				</div>
+
+				<div class="kpi border-t-ink">
+					<div class="flex items-center gap-3">
+						<div class="kpi-icon bg-line">
+							<svg
+								aria-hidden="true"
+								viewBox="0 0 24 24"
+								width="24"
+								height="24"
+								fill="none"
+								stroke="#1B1D22"
+								stroke-width="2"
+								stroke-linejoin="round"
+								stroke-linecap="round"
+							>
+								<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z" />
+								<path d="M8.5 12l2.5 2.5L15.5 9.5" />
+							</svg>
+						</div>
+						<div class="kpi-label">Poin Parcel Care</div>
+					</div>
+					<div class="flex flex-wrap items-end justify-between gap-3 mt-[18px]">
+						<div class="flex items-baseline gap-2.5">
+							<div class="kpi-num text-5xl" id="kpiPoin">–</div>
+							<div class="kpi-unit" id="kpiPoinUnit">poin</div>
+						</div>
+						<div id="sparkPoin" class="shrink-0"></div>
+					</div>
+					<div class="mt-[18px] flex flex-wrap gap-2">
+						<span id="chipPoin1" class="chip bg-jnt-tint text-jnt-dark">–</span>
+						<span id="chipPoin2" class="chip bg-track text-ink">–</span>
+					</div>
+				</div>
+
+				<div class="kpi border-t-amber-jnt">
+					<div class="flex items-center gap-3">
+						<div class="kpi-icon bg-[#FFF1D1]">
+							<svg
+								aria-hidden="true"
+								viewBox="0 0 24 24"
+								width="24"
+								height="24"
+								fill="none"
+								stroke="#B87500"
+								stroke-width="1.8"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							>
+								<rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+								<circle cx="12" cy="12" r="2.8" />
+								<path d="M6 9.5v.01M18 14.5v.01" />
+							</svg>
+						</div>
+						<div class="kpi-label" id="lblPendapatan">Pendapatan Hari Ini</div>
+					</div>
+					<div class="flex flex-wrap items-end justify-between gap-3 mt-[18px]">
+						<div class="flex items-baseline gap-2.5">
+							<div class="kpi-num text-5xl" id="kpiPendapatan">–</div>
+							<div class="kpi-unit">rupiah</div>
+						</div>
+						<!-- <div id="sparkPendapatan" class="shrink-0"></div> -->
+					</div>
+					<div class="mt-[18px] flex flex-wrap gap-2">
+						<span id="chipPend1" class="chip bg-[#FFF1D1] text-[#7A4D00]"
+							>–</span
+						>
+						<span id="chipPend2" class="chip bg-track text-ink">–</span>
+					</div>
+				</div>
+			</section>
+
+			<!-- ROW 2: BAR + DONUT -->
+			<section class="flex flex-wrap gap-5">
+				<div class="card flex-[2_1_560px]">
+					<div class="flex flex-wrap justify-between gap-3">
+						<div>
+							<h2 class="h2">Pengantaran Paket per Hari</h2>
+							<p class="sub" id="subBatang">–</p>
+						</div>
+						<div
+							class="flex flex-wrap items-center gap-3.5 text-xs font-semibold text-muted"
+						>
+							<span class="inline-flex items-center gap-1.5"
+								><span class="w-3 h-3 rounded bg-jnt inline-block"></span>Hari
+								selesai</span
+							>
+							<span class="inline-flex items-center gap-1.5"
+								><span class="w-3 h-3 rounded bg-ink inline-block"></span
+								><span id="legendBerjalan">Hari terbaru</span></span
+							>
+						</div>
+					</div>
+					<div id="chartBatang"></div>
+				</div>
+
+				<div id="kartuDonat" class="card flex-[1_1_300px]">
+					<h2 class="h2">Status Paket</h2>
+					<p class="sub" id="subDonat">–</p>
+					<div class="flex justify-center mt-3" id="chartDonat"></div>
+					<div
+						class="mt-3.5 flex flex-col gap-2.5 text-sm font-semibold"
+						id="legendDonat"
+					></div>
+				</div>
+			</section>
+
+			<!-- ROW 3: PARCEL CARE TREND + TARGET RING -->
+			<section class="flex flex-wrap gap-5">
+				<div class="card flex-[2_1_560px]">
+					<div class="flex flex-wrap justify-between gap-3">
+						<div>
+							<h2 class="h2">Tren Poin Parcel Care</h2>
+							<p class="sub" id="subTren">–</p>
+						</div>
+						<div
+							class="flex flex-wrap items-center gap-3.5 text-xs font-semibold text-muted"
+						>
+							<span class="inline-flex items-center gap-1.5"
+								><span class="w-4 h-1 rounded-sm bg-jnt inline-block"></span
+								>Poin harian</span
+							>
+							<span class="inline-flex items-center gap-1.5"
+								><span
+									class="w-4 border-t-2 border-dashed border-ink inline-block"
+								></span
+								>Target</span
+							>
+						</div>
+					</div>
+					<div id="chartTren"></div>
+				</div>
+
+				<div class="card flex-[1_1_300px]">
+					<h2 class="h2">Target Mingguan</h2>
+					<p class="sub" id="subRing">–</p>
+					<div class="flex justify-center mt-4" id="chartRing"></div>
+					<div
+						class="mt-4 flex flex-col gap-2.5 text-sm font-semibold"
+						id="statRing"
+					></div>
+				</div>
+			</section>
+
+			<!-- ROW 3B: PENDAPATAN -->
+			<section class="flex flex-wrap gap-5">
+				<div class="card flex-[2_1_560px]">
+					<h2 class="h2">Grafik Pendapatan</h2>
+					<p class="sub" id="subPend">–</p>
+					<div id="chartPend"></div>
+				</div>
+
+				<div class="card flex-[1_1_300px]">
+					<h2 class="h2">Ringkasan Pendapatan</h2>
+					<p class="sub" id="subRingkasPend">–</p>
+					<div class="mt-4">
+						<div class="kpi-num mb-8" id="totalPend">–</div>
+						<div class="kpi-unit" id="totalPendUnit">total pendapatan</div>
+					</div>
+					<div
+						class="mt-5 flex flex-col gap-2.5 text-sm font-semibold"
+						id="statPend"
+					></div>
+				</div>
+			</section>
+
+			<!-- ROW 4: RATING + HOURLY -->
+			<section class="flex flex-wrap gap-5">
+				<!-- <div class="card flex-[1_1_440px]">
+					<h2 class="h2">Informasi Poin Rating</h2>
+					<p class="sub" id="subRating">–</p>
+					<div class="flex flex-wrap items-center gap-6 mt-4">
+						<div class="flex-[1_1_200px] min-w-[180px]">
+							<div id="chartGauge"></div>
+							<div
+								class="flex justify-center gap-1 mt-1.5"
+								id="chartStars"
+								aria-hidden="true"
+							></div>
+							<div
+								class="text-center mt-2 text-[13px] font-semibold text-muted"
+								id="jumlahUlasan"
+							>
+								–
+							</div>
+						</div>
+						<div
+							class="flex-[1.4_1_240px] min-w-[220px] flex flex-col gap-3"
+							id="chartDist"
+						></div>
+					</div>
+				</div> -->
+
+				<div class="card flex-[1_1_520px]">
+					<h2 class="h2">Paket Diantar per Jam</h2>
+					<p class="sub" id="subJam">–</p>
+					<div class="flex flex-wrap gap-2.5 mt-[18px]" id="jamGrid"></div>
+					<div class="mt-[18px] flex flex-wrap gap-2">
+						<span id="chipJam1" class="chip bg-jnt-tint text-jnt-dark">–</span>
+						<span id="chipJam2" class="chip bg-track text-ink">–</span>
+					</div>
+				</div>
+			</section>
+
+			<p class="text-center text-xs font-medium text-muted pt-2" id="catatan">
+				Dashboard ini hanya menampilkan data. Untuk mengubah data, edit langsung
+				di Google Sheets.
+			</p>
+		</main>
+
+		<script>
+			/* =====================================================================
+   KONFIGURASI
+   Isi SHEET_ID dengan ID Google Sheets Anda (bagian di antara /d/ dan /edit
+   pada alamat spreadsheet). Spreadsheet harus dibagikan sebagai
+   "Siapa saja yang memiliki link: Pelihat".
+   Kosongkan SHEET_ID untuk menampilkan data contoh bawaan.
+   ===================================================================== */
+			const KONFIG = {
+				SHEET_ID: "1cpMInrQ8aE3sssQBJ_nV-gYXFRCjOr6Lyt3OZHMTB8g",
+				SHEET: {
+					profil: "Profil",
+					pengantaran: "Pengantaran",
+					perjam: "PerJam",
+					parcelcare: "ParcelCare",
+					rating: "Rating",
+				},
+				HARI: 7, // jumlah hari terakhir yang ditampilkan di grafik
+				TARIF_PER_PAKET: 1600, // pendapatan (Rp) per paket terkirim
+				REFRESH_MENIT: 5, // muat ulang otomatis (hanya jika SHEET_ID terisi)
+			};
+
+			/* Data contoh: isinya sama dengan file data-contoh-dashboard-kurir-jnt.xlsx */
+			const DATA_CONTOH = {
+				profil: [
+					{ kunci: "nama_kurir", nilai: "[Nama Kurir]" },
+					{ kunci: "id_kurir", nilai: "[ID Kurir]" },
+					{ kunci: "cabang", nilai: "[Nama Cabang]" },
+					{ kunci: "diperbarui", nilai: "6 Des 2026 15:50 WIB" },
+				],
+				pengantaran: [
+					{
+						tanggal: "2026-11-23",
+						dibawa: 110,
+						terkirim: 105,
+						dalam_perjalanan: 0,
+						gagal: 5,
+					},
+					{
+						tanggal: "2026-11-24",
+						dibawa: 124,
+						terkirim: 118,
+						dalam_perjalanan: 0,
+						gagal: 6,
+					},
+					{
+						tanggal: "2026-11-25",
+						dibawa: 113,
+						terkirim: 109,
+						dalam_perjalanan: 0,
+						gagal: 4,
+					},
+					{
+						tanggal: "2026-11-26",
+						dibawa: 131,
+						terkirim: 124,
+						dalam_perjalanan: 0,
+						gagal: 7,
+					},
+					{
+						tanggal: "2026-11-27",
+						dibawa: 136,
+						terkirim: 131,
+						dalam_perjalanan: 0,
+						gagal: 5,
+					},
+					{
+						tanggal: "2026-11-28",
+						dibawa: 148,
+						terkirim: 142,
+						dalam_perjalanan: 0,
+						gagal: 6,
+					},
+					{
+						tanggal: "2026-11-29",
+						dibawa: 91,
+						terkirim: 88,
+						dalam_perjalanan: 0,
+						gagal: 3,
+					},
+					{
+						tanggal: "2026-11-30",
+						dibawa: 117,
+						terkirim: 112,
+						dalam_perjalanan: 0,
+						gagal: 5,
+					},
+					{
+						tanggal: "2026-12-01",
+						dibawa: 134,
+						terkirim: 128,
+						dalam_perjalanan: 0,
+						gagal: 6,
+					},
+					{
+						tanggal: "2026-12-02",
+						dibawa: 125,
+						terkirim: 121,
+						dalam_perjalanan: 0,
+						gagal: 4,
+					},
+					{
+						tanggal: "2026-12-03",
+						dibawa: 146,
+						terkirim: 139,
+						dalam_perjalanan: 0,
+						gagal: 7,
+					},
+					{
+						tanggal: "2026-12-04",
+						dibawa: 152,
+						terkirim: 146,
+						dalam_perjalanan: 0,
+						gagal: 6,
+					},
+					{
+						tanggal: "2026-12-05",
+						dibawa: 166,
+						terkirim: 158,
+						dalam_perjalanan: 0,
+						gagal: 8,
+					},
+					{
+						tanggal: "2026-12-06",
+						dibawa: 108,
+						terkirim: 94,
+						dalam_perjalanan: 10,
+						gagal: 4,
+					},
+				],
+				perjam: [
+					{ tanggal: "2026-11-23", jam: 8, paket: 7 },
+					{ tanggal: "2026-11-23", jam: 9, paket: 15 },
+					{ tanggal: "2026-11-23", jam: 10, paket: 18 },
+					{ tanggal: "2026-11-23", jam: 11, paket: 16 },
+					{ tanggal: "2026-11-23", jam: 12, paket: 6 },
+					{ tanggal: "2026-11-23", jam: 13, paket: 12 },
+					{ tanggal: "2026-11-23", jam: 14, paket: 14 },
+					{ tanggal: "2026-11-23", jam: 15, paket: 12 },
+					{ tanggal: "2026-11-23", jam: 16, paket: 5 },
+					{ tanggal: "2026-11-24", jam: 8, paket: 8 },
+					{ tanggal: "2026-11-24", jam: 9, paket: 17 },
+					{ tanggal: "2026-11-24", jam: 10, paket: 20 },
+					{ tanggal: "2026-11-24", jam: 11, paket: 18 },
+					{ tanggal: "2026-11-24", jam: 12, paket: 7 },
+					{ tanggal: "2026-11-24", jam: 13, paket: 13 },
+					{ tanggal: "2026-11-24", jam: 14, paket: 16 },
+					{ tanggal: "2026-11-24", jam: 15, paket: 13 },
+					{ tanggal: "2026-11-24", jam: 16, paket: 6 },
+					{ tanggal: "2026-11-25", jam: 8, paket: 8 },
+					{ tanggal: "2026-11-25", jam: 9, paket: 15 },
+					{ tanggal: "2026-11-25", jam: 10, paket: 19 },
+					{ tanggal: "2026-11-25", jam: 11, paket: 17 },
+					{ tanggal: "2026-11-25", jam: 12, paket: 7 },
+					{ tanggal: "2026-11-25", jam: 13, paket: 12 },
+					{ tanggal: "2026-11-25", jam: 14, paket: 14 },
+					{ tanggal: "2026-11-25", jam: 15, paket: 12 },
+					{ tanggal: "2026-11-25", jam: 16, paket: 5 },
+					{ tanggal: "2026-11-26", jam: 8, paket: 9 },
+					{ tanggal: "2026-11-26", jam: 9, paket: 18 },
+					{ tanggal: "2026-11-26", jam: 10, paket: 21 },
+					{ tanggal: "2026-11-26", jam: 11, paket: 19 },
+					{ tanggal: "2026-11-26", jam: 12, paket: 7 },
+					{ tanggal: "2026-11-26", jam: 13, paket: 14 },
+					{ tanggal: "2026-11-26", jam: 14, paket: 16 },
+					{ tanggal: "2026-11-26", jam: 15, paket: 14 },
+					{ tanggal: "2026-11-26", jam: 16, paket: 6 },
+					{ tanggal: "2026-11-27", jam: 8, paket: 9 },
+					{ tanggal: "2026-11-27", jam: 9, paket: 18 },
+					{ tanggal: "2026-11-27", jam: 10, paket: 22 },
+					{ tanggal: "2026-11-27", jam: 11, paket: 20 },
+					{ tanggal: "2026-11-27", jam: 12, paket: 8 },
+					{ tanggal: "2026-11-27", jam: 13, paket: 15 },
+					{ tanggal: "2026-11-27", jam: 14, paket: 17 },
+					{ tanggal: "2026-11-27", jam: 15, paket: 15 },
+					{ tanggal: "2026-11-27", jam: 16, paket: 7 },
+					{ tanggal: "2026-11-28", jam: 8, paket: 10 },
+					{ tanggal: "2026-11-28", jam: 9, paket: 20 },
+					{ tanggal: "2026-11-28", jam: 10, paket: 24 },
+					{ tanggal: "2026-11-28", jam: 11, paket: 21 },
+					{ tanggal: "2026-11-28", jam: 12, paket: 9 },
+					{ tanggal: "2026-11-28", jam: 13, paket: 16 },
+					{ tanggal: "2026-11-28", jam: 14, paket: 19 },
+					{ tanggal: "2026-11-28", jam: 15, paket: 16 },
+					{ tanggal: "2026-11-28", jam: 16, paket: 7 },
+					{ tanggal: "2026-11-29", jam: 8, paket: 6 },
+					{ tanggal: "2026-11-29", jam: 9, paket: 13 },
+					{ tanggal: "2026-11-29", jam: 10, paket: 15 },
+					{ tanggal: "2026-11-29", jam: 11, paket: 13 },
+					{ tanggal: "2026-11-29", jam: 12, paket: 5 },
+					{ tanggal: "2026-11-29", jam: 13, paket: 10 },
+					{ tanggal: "2026-11-29", jam: 14, paket: 12 },
+					{ tanggal: "2026-11-29", jam: 15, paket: 10 },
+					{ tanggal: "2026-11-29", jam: 16, paket: 4 },
+					{ tanggal: "2026-11-30", jam: 8, paket: 8 },
+					{ tanggal: "2026-11-30", jam: 9, paket: 16 },
+					{ tanggal: "2026-11-30", jam: 10, paket: 19 },
+					{ tanggal: "2026-11-30", jam: 11, paket: 17 },
+					{ tanggal: "2026-11-30", jam: 12, paket: 7 },
+					{ tanggal: "2026-11-30", jam: 13, paket: 12 },
+					{ tanggal: "2026-11-30", jam: 14, paket: 15 },
+					{ tanggal: "2026-11-30", jam: 15, paket: 12 },
+					{ tanggal: "2026-11-30", jam: 16, paket: 6 },
+					{ tanggal: "2026-12-01", jam: 8, paket: 9 },
+					{ tanggal: "2026-12-01", jam: 9, paket: 18 },
+					{ tanggal: "2026-12-01", jam: 10, paket: 22 },
+					{ tanggal: "2026-12-01", jam: 11, paket: 19 },
+					{ tanggal: "2026-12-01", jam: 12, paket: 8 },
+					{ tanggal: "2026-12-01", jam: 13, paket: 14 },
+					{ tanggal: "2026-12-01", jam: 14, paket: 17 },
+					{ tanggal: "2026-12-01", jam: 15, paket: 14 },
+					{ tanggal: "2026-12-01", jam: 16, paket: 7 },
+					{ tanggal: "2026-12-02", jam: 8, paket: 9 },
+					{ tanggal: "2026-12-02", jam: 9, paket: 17 },
+					{ tanggal: "2026-12-02", jam: 10, paket: 21 },
+					{ tanggal: "2026-12-02", jam: 11, paket: 18 },
+					{ tanggal: "2026-12-02", jam: 12, paket: 7 },
+					{ tanggal: "2026-12-02", jam: 13, paket: 14 },
+					{ tanggal: "2026-12-02", jam: 14, paket: 16 },
+					{ tanggal: "2026-12-02", jam: 15, paket: 13 },
+					{ tanggal: "2026-12-02", jam: 16, paket: 6 },
+					{ tanggal: "2026-12-03", jam: 8, paket: 10 },
+					{ tanggal: "2026-12-03", jam: 9, paket: 20 },
+					{ tanggal: "2026-12-03", jam: 10, paket: 24 },
+					{ tanggal: "2026-12-03", jam: 11, paket: 21 },
+					{ tanggal: "2026-12-03", jam: 12, paket: 8 },
+					{ tanggal: "2026-12-03", jam: 13, paket: 16 },
+					{ tanggal: "2026-12-03", jam: 14, paket: 18 },
+					{ tanggal: "2026-12-03", jam: 15, paket: 15 },
+					{ tanggal: "2026-12-03", jam: 16, paket: 7 },
+					{ tanggal: "2026-12-04", jam: 8, paket: 10 },
+					{ tanggal: "2026-12-04", jam: 9, paket: 21 },
+					{ tanggal: "2026-12-04", jam: 10, paket: 25 },
+					{ tanggal: "2026-12-04", jam: 11, paket: 22 },
+					{ tanggal: "2026-12-04", jam: 12, paket: 9 },
+					{ tanggal: "2026-12-04", jam: 13, paket: 16 },
+					{ tanggal: "2026-12-04", jam: 14, paket: 19 },
+					{ tanggal: "2026-12-04", jam: 15, paket: 16 },
+					{ tanggal: "2026-12-04", jam: 16, paket: 8 },
+					{ tanggal: "2026-12-05", jam: 8, paket: 11 },
+					{ tanggal: "2026-12-05", jam: 9, paket: 22 },
+					{ tanggal: "2026-12-05", jam: 10, paket: 27 },
+					{ tanggal: "2026-12-05", jam: 11, paket: 24 },
+					{ tanggal: "2026-12-05", jam: 12, paket: 10 },
+					{ tanggal: "2026-12-05", jam: 13, paket: 18 },
+					{ tanggal: "2026-12-05", jam: 14, paket: 21 },
+					{ tanggal: "2026-12-05", jam: 15, paket: 17 },
+					{ tanggal: "2026-12-05", jam: 16, paket: 8 },
+					{ tanggal: "2026-12-06", jam: 8, paket: 7 },
+					{ tanggal: "2026-12-06", jam: 9, paket: 14 },
+					{ tanggal: "2026-12-06", jam: 10, paket: 17 },
+					{ tanggal: "2026-12-06", jam: 11, paket: 15 },
+					{ tanggal: "2026-12-06", jam: 12, paket: 6 },
+					{ tanggal: "2026-12-06", jam: 13, paket: 11 },
+					{ tanggal: "2026-12-06", jam: 14, paket: 13 },
+					{ tanggal: "2026-12-06", jam: 15, paket: 11 },
+				],
+				parcelcare: [
+					{ tanggal: "2026-11-23", poin: 2, target: 3 },
+					{ tanggal: "2026-11-24", poin: 3, target: 3 },
+					{ tanggal: "2026-11-25", poin: 2, target: 3 },
+					{ tanggal: "2026-11-26", poin: 3, target: 3 },
+					{ tanggal: "2026-11-27", poin: 3, target: 3 },
+					{ tanggal: "2026-11-28", poin: 3, target: 3 },
+					{ tanggal: "2026-11-29", poin: 2, target: 3 },
+					{ tanggal: "2026-11-30", poin: 2, target: 3 },
+					{ tanggal: "2026-12-01", poin: 3, target: 3 },
+					{ tanggal: "2026-12-02", poin: 2, target: 3 },
+					{ tanggal: "2026-12-03", poin: 3, target: 3 },
+					{ tanggal: "2026-12-04", poin: 3, target: 3 },
+					{ tanggal: "2026-12-05", poin: 3, target: 3 },
+					{ tanggal: "2026-12-06", poin: 2, target: 3 },
+				],
+				rating: [
+					{
+						tanggal: "2026-11-23",
+						bintang5: 36,
+						bintang4: 6,
+						bintang3: 1,
+						bintang2: 0,
+						bintang1: 0,
+					},
+					{
+						tanggal: "2026-11-24",
+						bintang5: 37,
+						bintang4: 6,
+						bintang3: 1,
+						bintang2: 1,
+						bintang1: 0,
+					},
+					{
+						tanggal: "2026-11-25",
+						bintang5: 35,
+						bintang4: 5,
+						bintang3: 2,
+						bintang2: 0,
+						bintang1: 1,
+					},
+					{
+						tanggal: "2026-11-26",
+						bintang5: 40,
+						bintang4: 6,
+						bintang3: 1,
+						bintang2: 0,
+						bintang1: 0,
+					},
+					{
+						tanggal: "2026-11-27",
+						bintang5: 41,
+						bintang4: 5,
+						bintang3: 1,
+						bintang2: 1,
+						bintang1: 0,
+					},
+					{
+						tanggal: "2026-11-28",
+						bintang5: 38,
+						bintang4: 6,
+						bintang3: 1,
+						bintang2: 0,
+						bintang1: 1,
+					},
+					{
+						tanggal: "2026-11-29",
+						bintang5: 27,
+						bintang4: 3,
+						bintang3: 1,
+						bintang2: 0,
+						bintang1: 0,
+					},
+					{
+						tanggal: "2026-11-30",
+						bintang5: 38,
+						bintang4: 6,
+						bintang3: 1,
+						bintang2: 0,
+						bintang1: 0,
+					},
+					{
+						tanggal: "2026-12-01",
+						bintang5: 40,
+						bintang4: 5,
+						bintang3: 1,
+						bintang2: 0,
+						bintang1: 1,
+					},
+					{
+						tanggal: "2026-12-02",
+						bintang5: 36,
+						bintang4: 6,
+						bintang3: 1,
+						bintang2: 0,
+						bintang1: 0,
+					},
+					{
+						tanggal: "2026-12-03",
+						bintang5: 42,
+						bintang4: 5,
+						bintang3: 1,
+						bintang2: 1,
+						bintang1: 0,
+					},
+					{
+						tanggal: "2026-12-04",
+						bintang5: 44,
+						bintang4: 5,
+						bintang3: 1,
+						bintang2: 0,
+						bintang1: 1,
+					},
+					{
+						tanggal: "2026-12-05",
+						bintang5: 39,
+						bintang4: 6,
+						bintang3: 1,
+						bintang2: 1,
+						bintang1: 0,
+					},
+					{
+						tanggal: "2026-12-06",
+						bintang5: 26,
+						bintang4: 4,
+						bintang3: 0,
+						bintang2: 0,
+						bintang1: 0,
+					},
+				],
+			};
+
+			/* ===================== UTILITAS ===================== */
+			const $ = (id) => document.getElementById(id);
+			const set = (id, teks) => {
+				const el = $(id);
+				if (el) el.textContent = teks;
+			};
+			const html = (id, h) => {
+				const el = $(id);
+				if (el) el.innerHTML = h;
+			};
+			const esc = (s) =>
+				String(s).replace(
+					/[&<>"']/g,
+					(c) =>
+						({
+							"&": "&amp;",
+							"<": "&lt;",
+							">": "&gt;",
+							'"': "&quot;",
+							"'": "&#39;",
+						})[c],
+				);
+			const fmt = (n, d = 0) =>
+				Number(n).toLocaleString("id-ID", {
+					minimumFractionDigits: d,
+					maximumFractionDigits: d,
+				});
+			const f1 = (n) => String(Math.round(n * 10) / 10);
+			const jumlah = (a) => a.reduce((x, y) => x + y, 0);
+			const persen = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
+
+			const HARI_S = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+			const HARI_P = [
+				"Minggu",
+				"Senin",
+				"Selasa",
+				"Rabu",
+				"Kamis",
+				"Jumat",
+				"Sabtu",
+			];
+			const BULAN_S = [
+				"Jan",
+				"Feb",
+				"Mar",
+				"Apr",
+				"Mei",
+				"Jun",
+				"Jul",
+				"Agu",
+				"Sep",
+				"Okt",
+				"Nov",
+				"Des",
+			];
+			const BULAN_P = [
+				"Januari",
+				"Februari",
+				"Maret",
+				"April",
+				"Mei",
+				"Juni",
+				"Juli",
+				"Agustus",
+				"September",
+				"Oktober",
+				"November",
+				"Desember",
+			];
+
+			const num = (v) => {
+				const n = Number(
+					String(v ?? "")
+						.replace(/\s/g, "")
+						.replace(",", "."),
+				);
+				return Number.isFinite(n) ? n : 0;
+			};
+			const parseTgl = (s) => {
+				const [y, m, d] = s.split("-").map(Number);
+				return new Date(Date.UTC(y, m - 1, d));
+			};
+			function normTgl(s) {
+				s = String(s ?? "").trim();
+				let m;
+				if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))
+					return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+				if ((m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/)))
+					return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+				return null;
+			}
+			const hariKe = (s) => parseTgl(s).getUTCDay();
+			const tglPendek = (s) => {
+				const d = parseTgl(s);
+				return `${d.getUTCDate()} ${BULAN_S[d.getUTCMonth()]}`;
+			};
+			const tglPanjang = (s) => {
+				const d = parseTgl(s);
+				return `${HARI_P[d.getUTCDay()]}, ${d.getUTCDate()} ${BULAN_P[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+			};
+			function hariIniStr() {
+				const d = new Date();
+				return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+			}
+
+			/* ===================== PERIODE BULANAN (cut-off tgl 21 - 20) ===================== */
+			// Tanggal 21 s/d akhir bulan masuk ke periode bulan berikutnya.
+			// Contoh: 21 Okt - 20 Nov = periode "November".
+			function kunciPeriode(tgl) {
+				let [y, m, d] = tgl.split("-").map(Number);
+				if (d >= 21) {
+					m++;
+					if (m > 12) {
+						m = 1;
+						y++;
+					}
+				}
+				return `${y}-${String(m).padStart(2, "0")}`;
+			}
+			function rentangPeriode(kunci) {
+				const [y, m] = kunci.split("-").map(Number);
+				let py = y,
+					pm = m - 1;
+				if (pm < 1) {
+					pm = 12;
+					py--;
+				}
+				const p2 = (n) => String(n).padStart(2, "0");
+				return { awal: `${py}-${p2(pm)}-21`, akhir: `${y}-${p2(m)}-20` };
+			}
+			let PERIODE = "7hari"; // "7hari" atau kunci periode "TTTT-BB"
+			let RAW_CACHE = null;
+
+			/* ===================== AMBIL DATA DARI GOOGLE SHEETS ===================== */
+			function parseCSV(teks) {
+				const baris = [];
+				let sel = "",
+					row = [],
+					q = false;
+				for (let i = 0; i < teks.length; i++) {
+					const c = teks[i];
+					if (q) {
+						if (c === '"') {
+							if (teks[i + 1] === '"') {
+								sel += '"';
+								i++;
+							} else q = false;
+						} else sel += c;
+					} else if (c === '"') q = true;
+					else if (c === ",") {
+						row.push(sel);
+						sel = "";
+					} else if (c === "\n" || c === "\r") {
+						if (c === "\r" && teks[i + 1] === "\n") i++;
+						row.push(sel);
+						baris.push(row);
+						row = [];
+						sel = "";
+					} else sel += c;
+				}
+				if (sel !== "" || row.length) {
+					row.push(sel);
+					baris.push(row);
+				}
+				return baris;
+			}
+			function keTabel(baris, wajib, nama) {
+				if (!baris.length) throw new Error(`Sheet "${nama}" kosong.`);
+				const kepala = baris[0].map((h) =>
+					h.replace(/^﻿/, "").trim().toLowerCase(),
+				);
+				for (const k of wajib)
+					if (!kepala.includes(k))
+						throw new Error(
+							`Sheet "${nama}" tidak punya kolom "${k}". Cek nama sheet dan judul kolom.`,
+						);
+				return baris
+					.slice(1)
+					.filter((r) => r.some((x) => x.trim() !== ""))
+					.map((r) =>
+						Object.fromEntries(kepala.map((h, i) => [h, (r[i] ?? "").trim()])),
+					);
+			}
+			const KOLOM = {
+				profil: ["kunci", "nilai"],
+				pengantaran: [
+					"tanggal",
+					"dibawa",
+					"terkirim",
+					"dalam_perjalanan",
+					"gagal",
+				],
+				perjam: ["tanggal", "jam", "paket"],
+				parcelcare: ["tanggal", "poin", "target"],
+				rating: [
+					"tanggal",
+					"bintang5",
+					"bintang4",
+					"bintang3",
+					"bintang2",
+					"bintang1",
+				],
+			};
+
+			function gvizKeBaris(tabelG) {
+				const sel = (c, tipe) => {
+					if (!c) return "";
+					if (tipe === "number")
+						return c.v === null || c.v === undefined ? "" : String(c.v);
+					return String(c.f ?? c.v ?? "");
+				};
+				const tipe = tabelG.cols.map((c) => c.type);
+				const baris = tabelG.rows.map((r) =>
+					tabelG.cols.map((_, i) => sel(r.c[i], tipe[i])),
+				);
+				const labelAda = tabelG.cols.every(
+					(c) => c.label && c.label.trim() !== "",
+				);
+				return labelAda ? [tabelG.cols.map((c) => c.label), ...baris] : baris;
+			}
+
+			function ambilSheet(kunci) {
+				const nama = KONFIG.SHEET[kunci];
+				return new Promise((resolve, reject) => {
+					const cb = `__gviz_${kunci}_${Date.now()}`;
+					const s = document.createElement("script");
+					const bersih = () => {
+						clearTimeout(timer);
+						delete window[cb];
+						s.remove();
+					};
+					const pesanBagi =
+						'Pastikan ID benar dan spreadsheet dibagikan sebagai "Siapa saja yang memiliki link: Pelihat".';
+					const timer = setTimeout(() => {
+						bersih();
+						reject(
+							new Error(
+								`Waktu habis saat membaca sheet "${nama}". ${pesanBagi}`,
+							),
+						);
+					}, 15000);
+					window[cb] = (resp) => {
+						bersih();
+						if (!resp || resp.status !== "ok" || !resp.table) {
+							const detail =
+								resp && resp.errors && resp.errors[0]
+									? resp.errors[0].detailed_message || resp.errors[0].message
+									: "";
+							return reject(
+								new Error(
+									`Gagal membaca sheet "${nama}". ${detail} ${pesanBagi}`
+										.replace(/\s+/g, " ")
+										.trim(),
+								),
+							);
+						}
+						try {
+							resolve(keTabel(gvizKeBaris(resp.table), KOLOM[kunci], nama));
+						} catch (e) {
+							reject(e);
+						}
+					};
+					s.onerror = () => {
+						bersih();
+						reject(
+							new Error(
+								`Tidak bisa membuka Google Sheets untuk sheet "${nama}". Periksa koneksi internet. ${pesanBagi}`,
+							),
+						);
+					};
+					s.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(KONFIG.SHEET_ID)}/gviz/tq?tqx=${encodeURIComponent("out:json;responseHandler:" + cb)}&sheet=${encodeURIComponent(nama)}`;
+					document.head.appendChild(s);
+				});
+			}
+
+			async function ambilSemua() {
+				const kunci = Object.keys(KONFIG.SHEET);
+				const hasil = await Promise.all(kunci.map(ambilSheet));
+				return Object.fromEntries(kunci.map((k, i) => [k, hasil[i]]));
+			}
+
+			/* ===================== OLAH DATA ===================== */
+			function siapkan(raw, periode) {
+				const profil = {};
+				for (const r of raw.profil || [])
+					profil[
+						String(r.kunci || "")
+							.trim()
+							.toLowerCase()
+					] = String(r.nilai ?? "").trim();
+
+				const urut = (a, b) => (a.tgl < b.tgl ? -1 : a.tgl > b.tgl ? 1 : 0);
+				const peng = (raw.pengantaran || [])
+					.map((r) => {
+						const t = num(r.terkirim),
+							j = num(r.dalam_perjalanan),
+							g = num(r.gagal);
+						return {
+							tgl: normTgl(r.tanggal),
+							terkirim: t,
+							jalan: j,
+							gagal: g,
+							dibawa: num(r.dibawa) || t + j + g,
+						};
+					})
+					.filter((r) => r.tgl)
+					.sort(urut);
+				if (!peng.length)
+					throw new Error(
+						'Sheet "Pengantaran" belum berisi data valid. Tulis kolom tanggal sebagai teks TTTT-BB-HH, contoh 2026-12-06.',
+					);
+
+				const opsi = [...new Set(peng.map((r) => kunciPeriode(r.tgl)))]
+					.sort()
+					.reverse();
+				let mode = "hari",
+					rentang = null,
+					hari;
+				if (periode && periode !== "7hari" && opsi.includes(periode)) {
+					mode = "bulan";
+					rentang = rentangPeriode(periode);
+					hari = peng.filter(
+						(r) => r.tgl >= rentang.awal && r.tgl <= rentang.akhir,
+					);
+				} else {
+					hari = peng.slice(-KONFIG.HARI);
+				}
+				const terbaru = hari[hari.length - 1];
+				const tgls = hari.map((h) => h.tgl);
+
+				const pcMap = {};
+				for (const r of raw.parcelcare || []) {
+					const t = normTgl(r.tanggal);
+					if (t) pcMap[t] = { poin: num(r.poin), target: num(r.target) };
+				}
+				let targetTerakhir =
+					Object.values(pcMap)
+						.map((x) => x.target)
+						.filter((x) => x > 0)
+						.pop() || 0;
+				const parcel = tgls.map((t) => {
+					const p = pcMap[t];
+					if (p && p.target > 0) targetTerakhir = p.target;
+					return {
+						tgl: t,
+						poin: p ? p.poin : 0,
+						target: p && p.target > 0 ? p.target : targetTerakhir,
+					};
+				});
+
+				const rtMap = {};
+				for (const r of raw.rating || []) {
+					const t = normTgl(r.tanggal);
+					if (t)
+						rtMap[t] = [
+							num(r.bintang5),
+							num(r.bintang4),
+							num(r.bintang3),
+							num(r.bintang2),
+							num(r.bintang1),
+						];
+				}
+				const ratingHari = tgls.map((t) => {
+					const c = rtMap[t] || [0, 0, 0, 0, 0];
+					const n = jumlah(c);
+					return {
+						tgl: t,
+						c,
+						n,
+						avg: n ? c.reduce((a, v, i) => a + v * (5 - i), 0) / n : null,
+					};
+				});
+				const rTot = [0, 0, 0, 0, 0];
+				ratingHari.forEach((h) =>
+					h.c.forEach((v, i) => {
+						rTot[i] += v;
+					}),
+				);
+				const rN = jumlah(rTot);
+				const rAvg = rN
+					? rTot.reduce((a, v, i) => a + v * (5 - i), 0) / rN
+					: null;
+
+				const jm = new Map();
+				for (const r of raw.perjam || []) {
+					const tr = normTgl(r.tanggal);
+					if (mode === "bulan" ? tgls.includes(tr) : tr === terbaru.tgl) {
+						const j = num(r.jam);
+						jm.set(j, (jm.get(j) || 0) + num(r.paket));
+					}
+				}
+				const jam = [];
+				if (jm.size) {
+					const k = [...jm.keys()];
+					for (let j = Math.min(...k); j <= Math.max(...k); j++)
+						jam.push({ jam: j, paket: jm.get(j) || 0 });
+				}
+
+				return {
+					mode,
+					rentang,
+					periodeKey: mode === "bulan" ? periode : null,
+					opsi,
+					profil,
+					hari,
+					terbaru,
+					parcel,
+					ratingHari,
+					rTot,
+					rN,
+					rAvg,
+					jam,
+				};
+			}
+
+			/* ===================== SKALA & SVG ===================== */
+			function skala(maks) {
+				maks = Math.max(maks * 1.1, 1);
+				const raw = maks / 4,
+					mag = Math.pow(10, Math.floor(Math.log10(raw))),
+					n = raw / mag;
+				let step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * mag;
+				step = Math.max(Math.round(step * 1e6) / 1e6, 1);
+				return { step, top: Math.ceil(maks / step) * step };
+			}
+			const HALO =
+				'stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"';
+			const L = 52,
+				R = 628,
+				T = 20,
+				B = 220;
+
+			function gridY(sk, f = fmt) {
+				const y = (v) => B - (v / sk.top) * (B - T);
+				let s = "";
+				const cnt = Math.round(sk.top / sk.step);
+				for (let i = 0; i <= cnt; i++) {
+					const v = i * sk.step,
+						yy = y(v);
+					if (i > 0)
+						s += `<line x1="${L}" y1="${f1(yy)}" x2="${R}" y2="${f1(yy)}" stroke="#E8EAEE" stroke-width="1"/>`;
+					s += `<text x="44" y="${f1(yy + 4)}" fill="#5B6270" font-size="12" text-anchor="end">${f(v)}</text>`;
+				}
+				s += `<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#C9CDD4" stroke-width="1.5"/>`;
+				return { s, y };
+			}
+			function labelX(h, i, cx, ultimaTebal, n = 0) {
+				if (n > 10) {
+					const step = Math.ceil(n / 8);
+					if (i % step !== 0) return "";
+					return `<text x="${f1(cx)}" y="${B + 24}" fill="#5B6270" font-size="11" font-weight="600" text-anchor="middle">${esc(tglPendek(h.tgl))}</text>`;
+				}
+				const tebal = ultimaTebal ? ' fill="#1B1D22" font-weight="800"' : "";
+				return (
+					`<text x="${f1(cx)}" y="${B + 24}" fill="#5B6270" font-size="12" font-weight="600" text-anchor="middle"${tebal}>${HARI_S[hariKe(h.tgl)]}</text>` +
+					`<text x="${f1(cx)}" y="${B + 40}" fill="#5B6270" font-size="11" text-anchor="middle">${esc(tglPendek(h.tgl))}</text>`
+				);
+			}
+
+			function svgBatang(hari, berjalan) {
+				const sk = skala(Math.max(...hari.map((h) => h.terkirim), 1));
+				const g = gridY(sk),
+					y = g.y;
+				const n = hari.length,
+					slot = (R - L) / n,
+					bw = Math.min(46, slot * 0.56);
+				const selesai = berjalan ? hari.slice(0, -1) : hari;
+				const rata = selesai.length
+					? jumlah(selesai.map((h) => h.terkirim)) / selesai.length
+					: 0;
+				const label =
+					"Grafik batang paket diantar per hari: " +
+					hari.map((h) => `${HARI_P[hariKe(h.tgl)]} ${h.terkirim}`).join(", ");
+				let s =
+					`<svg role="img" aria-label="${esc(label)}" viewBox="0 0 640 272" class="w-full h-auto block mt-3 font-sans">` +
+					g.s;
+				if (rata > 0 && n > 1)
+					// s += `<line x1="${L}" y1="${f1(y(rata))}" x2="${R}" y2="${f1(y(rata))}" stroke="#1B1D22" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+					hari.forEach((h, i) => {
+						const cx = L + slot * (i + 0.5),
+							top = y(h.terkirim),
+							tinggi = Math.max(B - top, 2);
+						const warna = berjalan && i === n - 1 ? "#1B1D22" : "#D7000F";
+						s += `<rect x="${f1(cx - bw / 2)}" y="${f1(B - tinggi)}" width="${f1(bw)}" height="${f1(tinggi)}" rx="${n > 12 ? 3 : 8}" fill="${warna}"/>`;
+						s += `<text x="${f1(cx)}" y="${f1(B - tinggi - 6)}" fill="#1B1D22" font-size="${n > 12 ? 9 : 13}" font-weight="700" text-anchor="middle">${fmt(h.terkirim)}</text>`;
+						s += labelX(h, i, cx, i === n - 1, n);
+					});
+				if (rata > 0 && n > 1)
+					//	s += `<text x="${R}" y="${f1(y(rata) - 6)}" fill="#1B1D22" font-size="12" font-weight="700" text-anchor="end" ${HALO}>Rata-rata ${fmt(rata)}</text>`;
+					return s + "</svg>";
+			}
+
+			function svgTren(parcel, target) {
+				const sk = skala(Math.max(target, ...parcel.map((p) => p.poin), 1));
+				const g = gridY(sk),
+					y = g.y;
+				const n = parcel.length,
+					slot = (R - L) / n;
+				const px = (i) => L + slot * (i + 0.5);
+				const pts = parcel.map((p, i) => `${f1(px(i))},${f1(y(p.poin))}`);
+				const label =
+					`Grafik garis poin Parcel Care per hari: ` +
+					parcel.map((p) => `${HARI_P[hariKe(p.tgl)]} ${p.poin}`).join(", ") +
+					`. Target harian ${target}.`;
+				let s =
+					`<svg role="img" aria-label="${esc(label)}" viewBox="0 0 640 272" class="w-full h-auto block mt-3 font-sans">` +
+					g.s;
+				// if (target > 0)
+				//	s += `<line x1="${L}" y1="${f1(y(target))}" x2="${R}" y2="${f1(y(target))}" stroke="#1B1D22" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+				s += `<polygon points="${pts.join(" ")} ${f1(px(n - 1))},${B} ${f1(px(0))},${B}" fill="#D7000F" fill-opacity="0.12"/>`;
+				s += `<polyline points="${pts.join(" ")}" fill="none" stroke="#D7000F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+				parcel.forEach((p, i) => {
+					const last = i === n - 1;
+					s += `<circle cx="${f1(px(i))}" cy="${f1(y(p.poin))}" r="${n > 12 ? (last ? 4.5 : 3.5) : last ? 6.5 : 5.5}" fill="${last ? "#1B1D22" : "#fff"}" stroke="${last ? "#fff" : "#D7000F"}" stroke-width="${last ? 2.5 : 3}"/>`;
+					s += `<text x="${f1(px(i))}" y="${f1(y(p.poin) - 12)}" fill="#1B1D22" font-size="${n > 12 ? 9 : 13}" font-weight="700" text-anchor="middle" ${HALO}>${fmt(p.poin)}</text>`;
+					s += labelX(p, i, px(i), last, n);
+				});
+				// if (target > 0)
+				//	s += `<text x="${L + 6}" y="${f1(y(target) - 6)}" fill="#1B1D22" font-size="12" font-weight="700" ${HALO}>Target ${fmt(target)}</text>`;
+				return s + "</svg>";
+			}
+
+			// 152000 -> "152rb", 4800000 -> "4,8jt"
+			function ringkas(v) {
+				const a = Math.abs(v);
+				if (a >= 1e6) return fmt(v / 1e6, 1).replace(/,0$/, "") + "jt";
+				if (a >= 1e3) return fmt(v / 1e3, 1).replace(/,0$/, "") + "rb";
+				return fmt(v);
+			}
+
+			function svgPendapatan(hari, tarif) {
+				const nilai = hari.map((h) => h.terkirim * tarif);
+				const mx = Math.max(...nilai, 0);
+				const sk = skala(Math.max(mx, 1));
+				const g = gridY(sk, ringkas),
+					y = g.y;
+				const n = hari.length,
+					slot = (R - L) / n,
+					bw = Math.min(46, slot * 0.56),
+					iMax = nilai.indexOf(mx);
+				const label =
+					"Grafik batang pendapatan per hari: " +
+					hari
+						.map((h, i) => `${HARI_P[hariKe(h.tgl)]} Rp ${fmt(nilai[i])}`)
+						.join(", ");
+				let s =
+					`<svg role="img" aria-label="${esc(label)}" viewBox="0 0 640 272" class="w-full h-auto block mt-3 font-sans">` +
+					g.s;
+				hari.forEach((h, i) => {
+					const cx = L + slot * (i + 0.5),
+						tinggi = Math.max(B - y(nilai[i]), 2);
+					s += `
+						<rect 
+							x="${f1(cx - bw / 2)}" 
+							y="${f1(B - tinggi)}" 
+							width="${f1(bw)}" 
+							height="${f1(tinggi)}" 
+							rx="${n > 12 ? 3 : 8}" 
+							fill="#F5A300"
+						>
+							<title>${esc(`${HARI_P[hariKe(h.tgl)]} Rp ${fmt(nilai[i])}`)}</title>
+						</rect>`;
+					// n kecil: label di setiap batang; n besar: hanya tertinggi & terbaru
+					if (n <= 12 || i === iMax || i === n - 1)
+						s += `<text x="${f1(cx)}" y="${f1(B - tinggi - 6)}" fill="#1B1D22" font-size="${n > 12 ? 10 : 13}" font-weight="700" text-anchor="middle">${ringkas(nilai[i])}</text>`;
+					s += labelX(h, i, cx, i === n - 1, n);
+				});
+				return s + "</svg>";
+			}
+
+			function svgDonat(seg, total, pctSelesai) {
+				const C = 2 * Math.PI * 70,
+					GAP = 3;
+				const aktif = seg.filter((x) => x.v > 0).length;
+				let s = `<svg role="img" aria-label="Diagram donat status paket: ${esc(seg.map((x) => `${x.nama} ${x.v}`).join(", "))}" viewBox="0 0 220 220" class="w-full max-w-[220px] h-auto block font-sans">`;
+				s += `<circle cx="110" cy="110" r="70" fill="none" stroke="#ECEEF1" stroke-width="26"/>`;
+				if (total > 0) {
+					s += `<g transform="rotate(-90 110 110)" fill="none" stroke-width="26">`;
+					let cum = 0;
+					for (const x of seg) {
+						if (x.v <= 0) continue;
+						const len = (x.v / total) * C;
+						const dash = aktif > 1 ? Math.max(len - GAP, 0.5) : len;
+						s += `<circle cx="110" cy="110" r="70" stroke="${x.warna}" stroke-dasharray="${dash.toFixed(1)} ${(C - dash).toFixed(1)}" stroke-dashoffset="${(-cum).toFixed(1)}"/>`;
+						cum += len;
+					}
+					s += `</g>`;
+				}
+				s += `<text x="110" y="112" text-anchor="middle" font-size="38" font-weight="800" fill="#1B1D22">${pctSelesai}%</text>`;
+				s += `<text x="110" y="134" text-anchor="middle" font-size="13" font-weight="600" fill="#5B6270">terkirim</text></svg>`;
+				return s;
+			}
+
+			function svgRing(nilai, target) {
+				const C = 2 * Math.PI * 62,
+					frac = target > 0 ? Math.min(nilai / target, 1) : 0;
+				return `<svg role="img" aria-label="Progres target mingguan Parcel Care: ${nilai} dari ${target} poin" viewBox="0 0 160 160" class="w-full max-w-[200px] h-auto block font-sans">
+    <circle cx="80" cy="80" r="62" fill="none" stroke="#ECEEF1" stroke-width="16"/>
+    <circle cx="80" cy="80" r="62" fill="none" stroke="#D7000F" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(frac * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 80 80)"/>
+    <text x="80" y="82" text-anchor="middle" font-size="34" font-weight="800" fill="#1B1D22">${fmt(nilai)}</text>
+    <text x="80" y="102" text-anchor="middle" font-size="13" font-weight="600" fill="#5B6270">dari ${fmt(target)} poin</text></svg>`;
+			}
+
+			function svgGauge(avg) {
+				const A = Math.PI * 80,
+					frac = avg === null ? 0 : Math.min(avg / 5, 1);
+				return `<svg role="img" aria-label="Rating rata-rata ${avg === null ? "belum ada" : fmt(avg, 1) + " dari 5"}" viewBox="0 0 200 124" class="w-full max-w-[240px] h-auto block mx-auto font-sans">
+    <path d="M20 104 A80 80 0 0 1 180 104" fill="none" stroke="#ECEEF1" stroke-width="16" stroke-linecap="round"/>
+    <path d="M20 104 A80 80 0 0 1 180 104" fill="none" stroke="#D7000F" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(frac * A).toFixed(1)} ${A.toFixed(1)}"/>
+    <text x="100" y="96" text-anchor="middle" font-size="40" font-weight="800" fill="#1B1D22">${avg === null ? "–" : fmt(avg, 1)}</text>
+    <text x="100" y="116" text-anchor="middle" font-size="12" font-weight="600" fill="#5B6270">dari 5,0</text></svg>`;
+			}
+			function bintangHtml(avg) {
+				const poly =
+					"12,2.5 14.9,8.6 21.5,9.5 16.7,14.2 17.9,20.8 12,17.7 6.1,20.8 7.3,14.2 2.5,9.5 9.1,8.6";
+				let s = "";
+				for (let i = 0; i < 5; i++) {
+					const p = avg === null ? 0 : Math.max(0, Math.min(1, avg - i));
+					if (p >= 0.995)
+						s += `<svg viewBox="0 0 24 24" width="24" height="24" fill="#F5A300"><polygon points="${poly}"/></svg>`;
+					else if (p <= 0.005)
+						s += `<svg viewBox="0 0 24 24" width="24" height="24" fill="#E3E6EA"><polygon points="${poly}"/></svg>`;
+					else
+						s += `<svg viewBox="0 0 24 24" width="24" height="24"><defs><linearGradient id="sg${i}"><stop offset="${Math.round(p * 100)}%" stop-color="#F5A300"/><stop offset="${Math.round(p * 100)}%" stop-color="#E3E6EA"/></linearGradient></defs><polygon points="${poly}" fill="url(#sg${i})"/></svg>`;
+				}
+				return s;
+			}
+			function spark(vals, warna) {
+				const v = vals.filter((x) => x !== null && x !== undefined);
+				if (!v.length) return "";
+				const mn = Math.min(...v),
+					mx = Math.max(...v),
+					rg = mx - mn,
+					n = v.length;
+				const pts = v.map(
+					(x, i) =>
+						`${f1(n === 1 ? 60 : (i * 120) / (n - 1))},${f1(rg ? 36 - ((x - mn) / rg) * 32 : 20)}`,
+				);
+				const last = pts[pts.length - 1].split(",");
+				return `<svg role="img" aria-label="Tren mini 7 hari terakhir" viewBox="0 0 120 40" class="w-[120px] h-10"><polyline points="${pts.join(" ")}" fill="none" stroke="${warna}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="4" fill="#D7000F"/></svg>`;
+			}
+			function warnaPanas(v, maks) {
+				const a = Math.max(0.25, maks ? v / maks : 0);
+				const rgb = [215, 0, 15].map((c) => Math.round(255 * (1 - a) + c * a));
+				const lum = (c) => {
+					c /= 255;
+					return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+				};
+				const Lm =
+					0.2126 * lum(rgb[0]) + 0.7152 * lum(rgb[1]) + 0.0722 * lum(rgb[2]);
+				const putih = 1.05 / (Lm + 0.05),
+					gelap = (Lm + 0.05) / 0.0623;
+				return {
+					bg: `rgb(${rgb.join(",")})`,
+					fg: putih >= gelap ? "#fff" : "#1B1D22",
+				};
+			}
+
+			/* ===================== TAMPILKAN ===================== */
+			function tampil(d, sumber) {
+				const t = d.terbaru,
+					hari = d.hari,
+					n = hari.length;
+				const adalahHariIni = t.tgl === hariIniStr();
+				const bulan = d.mode === "bulan";
+				const berjalan = !bulan && t.jalan > 0;
+				const ket = bulan ? `periode ini (${n} hari)` : `${n} hari terakhir`;
+				const ketBesar = ket.charAt(0).toUpperCase() + ket.slice(1);
+				isiFilter(d);
+
+				// Header
+				set("nama", d.profil.nama_kurir || "[Nama Kurir]");
+				set("cabang", d.profil.cabang || "[Nama Cabang]");
+				set(
+					"tglPanjang",
+					bulan
+						? `Periode ${tglPendek(d.rentang.awal)} – ${tglPendek(d.rentang.akhir)} ${d.rentang.akhir.slice(0, 4)}` +
+								(hariIniStr() <= d.rentang.akhir ? " (berjalan)" : "")
+						: tglPanjang(t.tgl),
+				);
+				set(
+					"chipSumber",
+					sumber === "sheets" ? "Terhubung ke Google Sheets" : "Data contoh",
+				);
+				set(
+					"chipUpdate",
+					"Diperbarui " +
+						(d.profil.diperbarui ||
+							new Date().toLocaleTimeString("id-ID", {
+								hour: "2-digit",
+								minute: "2-digit",
+							})),
+				);
+				set(
+					"catatan",
+					sumber === "sheets"
+						? "Dashboard ini hanya menampilkan data dari Google Sheets. Untuk mengubah data, edit langsung di spreadsheet."
+						: "Semua angka pada tampilan ini adalah data contoh. Isi KONFIG.SHEET_ID di bagian atas skrip untuk memakai data asli dari Google Sheets.",
+				);
+
+				// KPI paket
+				const K = bulan
+					? {
+							terkirim: jumlah(hari.map((h) => h.terkirim)),
+							dibawa: jumlah(hari.map((h) => h.dibawa)),
+							jalan: jumlah(hari.map((h) => h.jalan)),
+							gagal: jumlah(hari.map((h) => h.gagal)),
+						}
+					: t;
+				set(
+					"lblPaket",
+					bulan
+						? "Total Paket Diantar · Periode"
+						: adalahHariIni
+							? "Paket Diantar Hari Ini"
+							: `Paket Diantar · ${tglPendek(t.tgl)}`,
+				);
+				set("kpiPaket", fmt(K.terkirim));
+				set("kpiDibawa", fmt(K.dibawa));
+				set("kpiSelesai", fmt(persen(K.terkirim, K.dibawa)));
+				set("kpiJalan", fmt(K.jalan));
+				set("kpiGagal", fmt(K.gagal));
+				$("kpiBar").style.width =
+					Math.min(persen(K.terkirim, K.dibawa), 100) + "%";
+				// KPI parcel care
+				const pc = d.parcel,
+					pcT = pc[pc.length - 1];
+				const totalPoin = jumlah(pc.map((p) => p.poin)),
+					totalTarget = jumlah(pc.map((p) => p.target));
+				const tercapai = pc.filter(
+					(p) => p.target > 0 && p.poin >= p.target,
+				).length;
+				set("kpiPoin", fmt(pcT.poin));
+				set("kpiPoinUnit", `poin · target ${fmt(pcT.target)}`);
+				html(
+					"sparkPoin",
+					spark(
+						pc.map((p) => p.poin),
+						"#1B1D22",
+					),
+				);
+				set("chipPoin1", `${ketBesar}: ${fmt(totalPoin)} poin`);
+				set("chipPoin2", `Target tercapai ${tercapai} dari ${n} hari`);
+
+				// KPI pendapatan = paket terkirim x tarif
+				const tarif = KONFIG.TARIF_PER_PAKET;
+				const pendHari = hari.map((h) => h.terkirim * tarif);
+				const totalPend = K.terkirim * tarif; // kartu KPI (hari terbaru / total periode)
+				const sumPend = jumlah(pendHari); // seluruh hari yang ditampilkan
+				const sumPaket = jumlah(hari.map((h) => h.terkirim));
+				set(
+					"lblPendapatan",
+					bulan
+						? "Total Pendapatan · Periode"
+						: adalahHariIni
+							? "Pendapatan Hari Ini"
+							: `Pendapatan · ${tglPendek(t.tgl)}`,
+				);
+				set("kpiPendapatan", "Rp " + fmt(totalPend));
+				html("sparkPendapatan", spark(pendHari, "#B87500"));
+				set("chipPend1", `${fmt(K.terkirim)} paket × Rp ${fmt(tarif)}`);
+				set("chipPend2", `Rata-rata Rp ${fmt(sumPend / n)} / hari`);
+
+				// Grafik batang
+				set(
+					"subBatang",
+					bulan
+						? `Periode ${tglPendek(d.rentang.awal)} – ${tglPendek(d.rentang.akhir)} ${d.rentang.akhir.slice(0, 4)} · ${n} hari berisi data`
+						: `${n} hari terakhir · ${tglPendek(hari[0].tgl)} – ${tglPendek(t.tgl)} ${parseTgl(t.tgl).getUTCFullYear()}`,
+				);
+				set(
+					"legendBerjalan",
+					berjalan ? "Hari ini (berjalan)" : "Hari terbaru",
+				);
+				html("chartBatang", svgBatang(hari, berjalan));
+				$("legendBerjalan").parentElement.classList.toggle("hidden", bulan);
+				$("kartuDonat").classList.toggle("hidden", bulan);
+
+				// Donat
+				const seg = [
+					{ nama: "Terkirim", v: t.terkirim, warna: "#D7000F" },
+					{ nama: "Dalam perjalanan", v: t.jalan, warna: "#1B1D22" },
+					{ nama: "Gagal / retur", v: t.gagal, warna: "#F5A300" },
+				];
+				const totSeg = jumlah(seg.map((x) => x.v));
+				set(
+					"subDonat",
+					`Dari total ${fmt(t.dibawa)} paket dibawa · ${tglPendek(t.tgl)}`,
+				);
+				html("chartDonat", svgDonat(seg, totSeg, persen(t.terkirim, totSeg)));
+				html(
+					"legendDonat",
+					seg
+						.map(
+							(x) =>
+								`<div class="flex items-center justify-between"><span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-full inline-block" style="background:${x.warna}"></span>${x.nama}</span><span>${fmt(x.v)} · ${persen(x.v, totSeg)}%</span></div>`,
+						)
+						.join(""),
+				);
+
+				// Tren Parcel Care
+				set(
+					"subTren",
+					`Poin harian dibanding target ${fmt(pcT.target)} poin per hari`,
+				);
+				html("chartTren", svgTren(pc, pcT.target));
+
+				// Grafik pendapatan
+				set(
+					"subPend",
+					`Paket terkirim × Rp ${fmt(tarif)} · ${$("subBatang").textContent}`,
+				);
+				html("chartPend", svgPendapatan(hari, tarif));
+				const iTop = pendHari.indexOf(Math.max(...pendHari));
+				set("subRingkasPend", `Akumulasi ${ket}`);
+				set("totalPend", "Rp " + fmt(sumPend));
+				set("totalPendUnit", `total pendapatan · ${ket}`);
+				html(
+					"statPend",
+					[
+						["Paket terkirim", `${fmt(sumPaket)} paket`],
+						["Rata-rata harian", `Rp ${fmt(sumPend / n)}`],
+						[
+							"Hari tertinggi",
+							`${tglPendek(hari[iTop].tgl)} · Rp ${fmt(pendHari[iTop])}`,
+						],
+						["Tarif per paket", `Rp ${fmt(tarif)}`],
+					]
+						.map(
+							([a, b]) =>
+								`<div class="flex justify-between gap-3"><span class="text-muted">${a}</span><span>${b}</span></div>`,
+						)
+						.join(""),
+				);
+
+				// Ring target
+				set("subRing", `Akumulasi ${ket}`);
+				html("chartRing", svgRing(totalPoin, totalTarget));
+				html(
+					"statRing",
+					[
+						["Pencapaian", `${persen(totalPoin, totalTarget)}%`],
+						["Sisa poin", `${fmt(Math.max(totalTarget - totalPoin, 0))} poin`],
+						["Rata-rata harian", `${fmt(totalPoin / n, 1)} poin`],
+					]
+						.map(
+							([a, b]) =>
+								`<div class="flex justify-between"><span class="text-muted">${a}</span><span>${b}</span></div>`,
+						)
+						.join(""),
+				);
+
+				// Rating
+				set("subRating", `Penilaian pelanggan ${ket}`);
+				html("chartGauge", svgGauge(d.rAvg));
+				html("chartStars", bintangHtml(d.rAvg));
+				set("jumlahUlasan", `${fmt(d.rN)} ulasan`);
+				html(
+					"chartDist",
+					d.rTot
+						.map((c, i) => {
+							const p = persen(c, d.rN),
+								warna = i < 2 ? "bg-jnt" : "bg-ink";
+							return `<div class="bar-row"><span class="w-7 shrink-0">${5 - i} ★</span><div class="bar-track"><div class="h-full rounded-full ${warna}" style="width:${p}%"></div></div><span class="w-20 shrink-0 text-right">${fmt(c)} · ${p}%</span></div>`;
+						})
+						.join(""),
+				);
+
+				// Per jam
+				set(
+					"subJam",
+					`${bulan ? "Total per jam selama periode" : adalahHariIni ? "Hari ini" : tglPendek(t.tgl)} · semakin pekat merah, semakin banyak paket`,
+				);
+				if (d.jam.length) {
+					const maks = Math.max(...d.jam.map((j) => j.paket));
+					const tersibuk = d.jam.find((j) => j.paket === maks);
+					html(
+						"jamGrid",
+						d.jam
+							.map((j) => {
+								const w = warnaPanas(j.paket, maks),
+									sibuk = j === tersibuk && maks > 0;
+								return `<div class="flex-[1_1_56px] flex flex-col gap-2"><div class="hour-cell" style="background:${w.bg};color:${w.fg}">${fmt(j.paket)}</div><div class="${sibuk ? "text-center text-xs font-extrabold text-jnt" : "hour-label"}">${String(j.jam).padStart(2, "0")}:00</div></div>`;
+							})
+							.join(""),
+					);
+					set(
+						"chipJam1",
+						`Jam tersibuk ${String(tersibuk.jam).padStart(2, "0")}:00 · ${fmt(maks)} paket`,
+					);
+					set(
+						"chipJam2",
+						`Rata-rata ${fmt(jumlah(d.jam.map((j) => j.paket)) / d.jam.length, 1)} paket/jam`,
+					);
+				} else {
+					html(
+						"jamGrid",
+						'<p class="text-sm text-muted">Belum ada data per jam untuk tanggal ini.</p>',
+					);
+					set("chipJam1", "–");
+					set("chipJam2", "–");
+				}
+			}
+
+			function isiFilter(d) {
+				const sel = $("filterBulan");
+				if (!sel) return;
+				const opsi = [["7hari", "7 Hari Terakhir"]].concat(
+					d.opsi.map((k) => {
+						const [y, m] = k.split("-").map(Number);
+						const r = rentangPeriode(k);
+						return [
+							k,
+							`${BULAN_P[m - 1]} ${y} (${tglPendek(r.awal)} – ${tglPendek(r.akhir)})`,
+						];
+					}),
+				);
+				const h = opsi
+					.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`)
+					.join("");
+				if (sel.dataset.sig !== h) {
+					sel.innerHTML = h;
+					sel.dataset.sig = h;
+				}
+				sel.value = d.mode === "bulan" ? d.periodeKey : "7hari";
+			}
+			function render() {
+				if (!RAW_CACHE) return;
+				try {
+					tampil(siapkan(RAW_CACHE.raw, PERIODE), RAW_CACHE.sumber);
+				} catch (e) {
+					banner(`${e.message} Untuk sementara ditampilkan data contoh.`);
+					tampil(siapkan(DATA_CONTOH, "7hari"), "contoh");
+				}
+			}
+			/* ===================== ALUR UTAMA ===================== */
+			function banner(pesan) {
+				const b = $("banner");
+				if (pesan) {
+					$("bannerTeks").textContent = pesan;
+					b.classList.remove("hidden");
+				} else b.classList.add("hidden");
+			}
+
+			async function muat() {
+				banner("");
+				let raw = DATA_CONTOH,
+					sumber = "contoh";
+				if (KONFIG.SHEET_ID) {
+					try {
+						raw = await ambilSemua();
+						sumber = "sheets";
+					} catch (e) {
+						banner(`${e.message} Untuk sementara ditampilkan data contoh.`);
+						raw = DATA_CONTOH;
+						sumber = "contoh";
+					}
+				}
+				try {
+					RAW_CACHE = { raw, sumber };
+					render();
+				} catch (e) {
+					banner(`${e.message} Untuk sementara ditampilkan data contoh.`);
+					tampil(siapkan(DATA_CONTOH), "contoh");
+				}
+			}
+
+			document.addEventListener("DOMContentLoaded", () => {
+				$("btnUlang").addEventListener("click", muat);
+				$("filterBulan").addEventListener("change", (e) => {
+					PERIODE = e.target.value;
+					render();
+				});
+				muat();
+				if (KONFIG.SHEET_ID && KONFIG.REFRESH_MENIT > 0)
+					setInterval(muat, KONFIG.REFRESH_MENIT * 60000);
+			});
+		</script>
+	</body>
+</html>
